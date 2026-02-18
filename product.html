@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fashion Hub - Products</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Loading and Error States */
+        .loading {
+            text-align: center;
+            padding: 80px 20px;
+            font-size: 1.2rem;
+            color: #666;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .loading i {
+            font-size: 3rem;
+            color: #333;
+            margin-bottom: 20px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            margin-top: 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 60px 20px;
+            color: #e74c3c;
+            font-size: 1.1rem;
+            background: #fee;
+            border-radius: 10px;
+            margin: 30px 5%;
+            border-left: 4px solid #e74c3c;
+            animation: slideInUp 0.4s ease;
+        }
+
+        .error i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .error p {
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .error button {
+            margin-top: 20px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error button::before {
+            content: '\f021';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+        }
+
+        .error button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(231, 76, 60, 0.3);
+            background: linear-gradient(135deg, #d63c1a 0%, #b83d1e 100%);
+        }
+
+        .error button:active {
+            transform: translateY(0);
+        }
+
+        /* Enhanced Product Grid */
+        .products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 30px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .product {
+            border: none;
+            border-radius: 10px;
+            padding: 0;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            animation: scaleIn 0.5s ease-out;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+        }
+
+        .product:nth-child(1) { animation-delay: 0.05s; }
+        .product:nth-child(2) { animation-delay: 0.1s; }
+        .product:nth-child(3) { animation-delay: 0.15s; }
+        .product:nth-child(n+4) { animation-delay: 0.2s; }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .product:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.15);
+        }
+
+        .product img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 10px 10px 0 0;
+            margin-bottom: 0;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .product:hover img {
+            transform: scale(1.08);
+        }
+        
+        .product h3 {
+            margin: 0;
+            padding: 16px 15px 8px;
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .product:hover h3 {
+            color: #555;
+        }
+        
+        .brand {
+            color: #999;
+            font-size: 0.85rem;
+            margin: 0;
+            padding: 0 15px 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .product:hover .brand {
+            color: #666;
+        }
+        
+        .price {
+            color: #e44d26;
+            font-size: 1.35rem;
+            font-weight: bold;
+            margin: 0;
+            padding: 8px 15px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .product:hover .price {
+            color: #d63c1a;
+            font-size: 1.4rem;
+        }
+
+        .product-description {
+            padding: 0 15px 15px;
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .product button {
+            background: linear-gradient(135deg, #333 0%, #222 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 0 0 10px 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .product button::before {
+            content: '\f217';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            font-size: 0.9rem;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-block;
+        }
+
+        .product button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.15);
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .product button:hover {
+            background: linear-gradient(135deg, #555 0%, #333 100%);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .product button:hover::before {
+            transform: rotate(-15deg) scale(1.1);
+        }
+
+        .product button:hover::after {
+            left: 100%;
+        }
+
+        .product button:active {
+            transform: scale(0.98);
+        }
+
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            padding: 40px 20px 20px;
+            font-size: 38px;
+            font-weight: 600;
+            color: #333;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .products {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+                padding: 20px 4%;
+            }
+
+            .page-title {
+                font-size: 32px;
+                padding: 30px 15px 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .products {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                padding: 15px 3%;
+            }
+
+            .page-title {
+                font-size: 26px;
+                padding: 25px 15px 20px;
+            }
+
+            .product h3 {
+                font-size: 1rem;
+            }
+
+            .product button {
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+
+            .error {
+                margin: 20px 3%;
+                padding: 40px 15px;
+            }
+
+            .loading {
+                padding: 60px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <div class="logo">Fashion Hub</div>
+            <ul>
+                <li><a href="home.html">Home</a></li>
+                <li><a href="product.html">Products</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <h1 class="page-title">Our Products</h1>
+        
+        <!-- Loading State -->
+        <div id="loading" class="loading">
+            <i class="fas fa-spinner fa-spin fa-2x"></i>
+            <p>Loading products...</p>
+        </div>
+        
+        <!-- Error State -->
+        <div id="error" class="error" style="display: none;">
+            <i class="fas fa-exclamation-triangle fa-2x"></i>
+            <p id="error-message"></p>
+            <button onclick="loadProducts()" style="margin-top: 20px; padding: 10px 20px; background: #333; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                Try Again
+            </button>
+        </div>
+        
+        <!-- Products Container -->
+        <div id="products-container" class="products" style="display: none;"></div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Fashion Hub. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Build API URL intelligently
+        // Default to localhost:8000 with /Backend/ prefix (works when server started from workspace root with -t .)
+        let API_BASE_URL = 'http://localhost:8000/Backend';
+        
+        // If page accessed from an HTTP server, use that domain
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            const hostname = window.location.hostname;
+            const protocol = window.location.protocol;
+            
+            // Check if we're served from Backend folder directly (docroot = Backend)
+            // vs served from workspace root (docroot = .)
+            if (window.location.pathname.includes('/Frontend/')) {
+                // Served from workspace root: need /Backend/ prefix
+                API_BASE_URL = protocol + '//' + hostname + ':8000/Backend';
+            } else {
+                // Served directly from Backend folder (not common for Frontend)
+                API_BASE_URL = protocol + '//' + hostname + ':8000';
+            }
+        }
+        // If accessed as file://, keep default localhost:8000/Backend
+        
+        const FETCH_TIMEOUT = 10000; // 10 second timeout
+        let isLoadingProducts = false; // Prevent multiple simultaneous requests
+        
+        // Load products when page loads
+        document.addEventListener('DOMContentLoaded', loadProducts);
+        
+        async function loadProducts() {
+            // Prevent multiple simultaneous requests
+            if (isLoadingProducts) {
+                console.warn('Load already in progress, skipping...');
+                return;
+            }
+            
+            isLoadingProducts = true;
+            
+            // Show loading, hide others
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('products-container').style.display = 'none';
+            
+            try {
+                // Create abort controller for timeout
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+                
+                // Fetch products from backend API (public endpoint - no auth required)
+                const response = await fetch(API_BASE_URL + '/get_products.php', {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (!response.ok) {
+                    // Check if response is JSON error or HTML error page
+                    const contentType = response.headers.get('content-type');
+                    if (contentType && contentType.includes('application/json')) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                    } else {
+                        throw new Error(`Server error (HTTP ${response.status}): Check backend server is running on ${API_BASE_URL}`);
+                    }
+                }
+                
+                // Verify response is JSON before parsing
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    throw new Error('API returned non-JSON response. Backend may have an error.');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.data) {
+                    displayProducts(data.data);
+                } else if (data.success && data.products) {
+                    // Fallback for different response formats
+                    displayProducts(data.products);
+                } else {
+                    throw new Error(data.message || 'Failed to load products');
+                }
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                
+                // Provide specific error messages
+                let errorMessage = 'Failed to load products. Please try again later.';
+                if (error.name === 'AbortError') {
+                    errorMessage = 'Request timeout - Backend server may not be running or is too slow. Start server with: php -S localhost:8000 -t Backend';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage = `Cannot reach backend at ${API_BASE_URL}. Make sure Backend server is running.`;
+                } else {
+                    errorMessage = error.message;
+                }
+                
+                showError(errorMessage);
+            } finally {
+                isLoadingProducts = false; // Reset flag when done (success or error)
+            }
+        }
+        
+        function displayProducts(products) {
+            const container = document.getElementById('products-container');
+            
+            // Hide loading
+            document.getElementById('loading').style.display = 'none';
+            
+            if (!products || products.length === 0) {
+                container.innerHTML = `
+                    <div class="loading" style="grid-column: 1 / -1;">
+                        <i class="fas fa-box-open fa-2x"></i>
+                        <p>No products available yet. Check back soon!</p>
+                    </div>
+                `;
+                container.style.display = 'grid';
+                return;
+            }
+            
+            // Generate product cards
+            let html = '';
+            products.forEach(product => {
+                // Use product image or default - image_url already has correct absolute path from API
+                const imageUrl = product.image_url || '/Backend/Images/Home_page.jpg';
+                const productName = product.product_name || 'Unnamed Product';
+                const brand = product.brand || 'Unknown Brand';
+                const price = product.formatted_price || (product.price + '/=Tsh');
+                const description = product.description || '';
+                
+                html += `
+                    <div class="product">
+                        <img src="${imageUrl}" alt="${productName}" onerror="this.src='/Backend/Images/default-product.jpg'">
+                        <h3>${productName}</h3>
+                        <p class="brand">Brand: ${brand}</p>
+                        <p class="price">${price}</p>
+                        ${description ? `<p style="color: #666; font-size: 0.9rem; margin: 10px 0;">${description.substring(0, 100)}...</p>` : ''}
+                        <button onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            container.style.display = 'grid';
+        }
+        
+        function showError(message) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('error-message').textContent = message;
+            document.getElementById('error').style.display = 'block';
+        }
+        
+        function addToCart(productId) {
+            // Add your cart functionality here
+            alert('Product added to cart! Product ID: ' + productId);
+            // You can implement actual cart functionality with localStorage or backend
+        }
+    </script>
+</body>
+</html>
